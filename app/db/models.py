@@ -1,7 +1,12 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text
 from sqlalchemy.orm import relationship
-from datetime import datetime
+from datetime import datetime, timezone
 from .database import Base
+
+
+def utc_now():
+    """Return current UTC datetime"""
+    return datetime.now(timezone.utc)
 
 
 class ModerationRequest(Base):
@@ -10,7 +15,7 @@ class ModerationRequest(Base):
     content_type = Column(String)
     content_hash = Column(String, unique=True)
     status = Column(String, default="PENDING")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now)
 
     results = relationship("ModerationResult", back_populates="request")
     notifications = relationship("NotificationLog", back_populates="request")
@@ -34,6 +39,6 @@ class NotificationLog(Base):
     request_id = Column(Integer, ForeignKey("moderation_requests.id"))
     channel = Column(String)  # slack/email
     status = Column(String)  # sent/failed
-    sent_at = Column(DateTime, default=datetime.utcnow)
+    sent_at = Column(DateTime, default=utc_now)
 
     request = relationship("ModerationRequest", back_populates="notifications")

@@ -221,7 +221,7 @@ async def save_moderation_to_db(
                 content_type=content_type,
                 content_hash=content_hash,
                 status=status,
-                created_at=datetime.utcnow(),
+                created_at=datetime.datetime.now(datetime.timezone.utc),
             )
 
             session.add(moderation_request)

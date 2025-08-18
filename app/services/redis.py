@@ -21,7 +21,6 @@ async def get_redis():
         redis_url,
         decode_responses=True,
         connection_class=redis.Connection,
-        parser_class=redis.parsers.HiredisParser,
     )
     try:
         yield redis_client
@@ -36,8 +35,8 @@ async def save_to_cache(request_id: str, email: str, task: dict, status: str):
         task_data = {
             **task,
             "status": status,
-            "created_at": datetime.utcnow().isoformat(),
-            "updated_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
         await redis_client.hset(key, mapping=task_data)
         # Track requests by email for user queries
@@ -52,7 +51,7 @@ async def update_task_status(request_id: str, status: str, result: dict = None):
         key = f"moderation:{request_id}"
 
         # Update Redis
-        update_data = {"status": status, "updated_at": datetime.utcnow().isoformat()}
+        update_data = {"status": status, "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
 
         if result:
             update_data.update(
@@ -60,7 +59,7 @@ async def update_task_status(request_id: str, status: str, result: dict = None):
                     "classification": result.get("classification"),
                     "confidence": str(result.get("confidence", 0)),
                     "reasoning": result.get("reasoning", ""),
-                    "completed_at": datetime.utcnow().isoformat(),
+                    "completed_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 }
             )
 
@@ -115,7 +114,7 @@ async def notify_status_change(
             "type": "status_change",
             "request_id": request_id,
             "status": status,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
 
         if result:
