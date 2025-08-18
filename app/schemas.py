@@ -6,9 +6,13 @@ class TextModerationRequest(BaseModel):
     text: str
 
 
-class ImageModerationRequest(BaseModel):
+class ImageModerationByUrlRequest(BaseModel):
     email: EmailStr
     image_url: str
+
+
+class ImageModerationByFileRequest(BaseModel):
+    email: EmailStr
 
 
 class ModerationResponse(BaseModel):
