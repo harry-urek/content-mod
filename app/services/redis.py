@@ -51,7 +51,10 @@ async def update_task_status(request_id: str, status: str, result: dict = None):
         key = f"moderation:{request_id}"
 
         # Update Redis
-        update_data = {"status": status, "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+        update_data = {
+            "status": status,
+            "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        }
 
         if result:
             update_data.update(
@@ -59,7 +62,9 @@ async def update_task_status(request_id: str, status: str, result: dict = None):
                     "classification": result.get("classification"),
                     "confidence": str(result.get("confidence", 0)),
                     "reasoning": result.get("reasoning", ""),
-                    "completed_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    "completed_at": datetime.datetime.now(
+                        datetime.timezone.utc
+                    ).isoformat(),
                 }
             )
 
